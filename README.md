@@ -8,6 +8,10 @@ Limit order book and matching engine in C++23. Price-time priority, integer
 prices, three implementations of the same contract, no external dependencies,
 and a benchmark you can reproduce on your own machine.
 
+**[Try it in the browser](https://ikerabad.github.io/orderbook/)**: send orders,
+watch them wait in the queue and see who they trade with. It is the same engine
+compiled to WebAssembly.
+
 ![Order book depth](docs/depth.gif)
 
 ## Three implementations, one contract
@@ -407,6 +411,28 @@ unchanged. A crossing order keeps the trades it already executed, because they
 were matched before the remainder looked for a slot. `PoolBook::memory_bytes()`
 returns the bytes reserved by its vectors.
 
+## Browser demo
+
+`web/` holds the page and `web/bridge.cpp`, a small JSON interface over
+`ob::Book`. `tools/build_web.sh` compiles it to WebAssembly with Emscripten,
+together with the command line tool, which runs the benchmark panel. The library
+is not modified.
+
+```
+cmake --build build
+bash tools/build_web.sh build build/web
+python -m http.server -d build/web
+```
+
+`tests/web/compare.mjs` sends three sessions of 20,000 events to the native
+engine and to the WebAssembly build and requires the same trades, cancels and
+depth. It also replays each session with the three native books.
+`tests/web/test_page.py` drives the page with Playwright. Both run in CI before
+the page is published.
+
+The generator uses the distributions of the C++ standard library, so a seed
+gives different orders in the browser (libc++) and in a GCC build (libstdc++).
+
 ## Install
 
 ```
@@ -455,7 +481,8 @@ tests/              doctest suites, reference model and header self-checks
 fuzz/               libFuzzer targets and seed corpora
 examples/consumer/  consumer built with find_package
 benchmarks/         real BTCUSDT day, hashes, trace reports and provenance
-tools/              trace converter, trace report and depth visualizer
+tools/              trace converter, trace report, depth visualizer and web build
+web/                browser demo
 ```
 
 ## Design decisions

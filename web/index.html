@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>orderbook: a matching engine in your browser</title>
+    <meta
+      name="description"
+      content="Send orders to a limit order book with price-time priority. The matching engine is C++23 compiled to WebAssembly."
+    />
+    <meta name="theme-color" content="#080b10" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Cpath d='M14 18h36M14 27h22' stroke='%23ff9d7a' stroke-width='5'/%3E%3Cpath d='M14 38h28M14 47h36' stroke='%235eead4' stroke-width='5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="orderbook home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M7 9h18M7 13.5h11" class="ask-line" />
+            <path d="M7 18.5h14M7 23h18" class="bid-line" />
+          </svg>
+          <span class="brand-name">orderbook</span>
+          <span class="brand-sub">C++23 → WebAssembly</span>
+        </a>
+        <a class="repo-link" href="https://github.com/IkerAbad/orderbook">Source on GitHub</a>
+      </header>
+
+      <main>
+        <section class="hero">
+          <h1>Send an order. See who it trades with.</h1>
+          <p>
+            A limit order book with price-time priority. The best price trades
+            first, and at the same price, whoever arrived first. Each block below
+            is one order waiting, and the bright one is next.
+          </p>
+        </section>
+
+        <div class="layout">
+          <section class="panel ladder-panel" aria-labelledby="book-heading">
+            <div class="row between">
+              <h2 id="book-heading">Book</h2>
+              <span class="hint" id="book-size"></span>
+            </div>
+            <div class="ladder" id="asks" aria-label="Asks"></div>
+            <div class="spread"><span id="spread">Loading the engine</span></div>
+            <div class="ladder" id="bids" aria-label="Bids"></div>
+            <div class="flow">
+              <button id="play" class="ghost-button" type="button" disabled>Start the flow</button>
+              <button id="step" class="ghost-button" type="button" disabled>One order</button>
+              <label>Speed
+                <select id="speed">
+                  <option value="4">4 per second</option>
+                  <option value="20" selected>20 per second</option>
+                  <option value="100">100 per second</option>
+                  <option value="1000">1,000 per second</option>
+                </select>
+              </label>
+              <label>Seed <input id="seed" type="number" min="0" max="999999" value="42" /></label>
+              <button id="reset" class="ghost-button" type="button" disabled>Reset</button>
+            </div>
+          </section>
+
+          <div class="side">
+            <section class="panel block" aria-labelledby="order-heading">
+              <h2 id="order-heading">Your order</h2>
+              <form id="form" novalidate>
+                <div class="choice" role="radiogroup" aria-label="Side">
+                  <label><input type="radio" name="side" value="0" checked /><span class="buy">Buy</span></label>
+                  <label><input type="radio" name="side" value="1" /><span class="sell">Sell</span></label>
+                </div>
+                <div class="choice" role="radiogroup" aria-label="Type">
+                  <label><input type="radio" name="type" value="limit" checked /><span>Limit</span></label>
+                  <label><input type="radio" name="type" value="market" /><span>Market</span></label>
+                </div>
+                <div class="fields">
+                  <label>Price <input id="price" type="number" min="1" max="1000000" step="1" value="10000" /></label>
+                  <label>Quantity <input id="quantity" type="number" min="1" max="1000000" step="1" value="50" /></label>
+                </div>
+                <button id="send" class="primary" type="submit" disabled>Send</button>
+              </form>
+              <p class="answer" id="answer" role="status">Prices are integer ticks. Click a price in the book to copy it.</p>
+              <ul class="mine" id="mine"></ul>
+            </section>
+
+            <section class="panel block" aria-labelledby="tape-heading">
+              <h2 id="tape-heading">Trades</h2>
+              <canvas id="chart" height="120" role="img" aria-label="Price of the last trades"></canvas>
+              <table>
+                <thead><tr><th>Price</th><th>Quantity</th><th>Taker</th><th>Resting</th></tr></thead>
+                <tbody id="tape"></tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel block bench" aria-labelledby="bench-heading">
+          <div>
+            <h2 id="bench-heading">Three implementations, same rules</h2>
+            <p class="hint">
+              The repository has three books with the same behaviour and different
+              memory layouts. This runs 200,000 generated events through each one
+              in your browser. The README has the native numbers, and the two are
+              not comparable.
+            </p>
+            <button id="bench" class="ghost-button" type="button">Run the benchmark</button>
+          </div>
+          <div class="bars" id="bars" role="status"></div>
+        </section>
+
+        <section class="about">
+          <p>
+            The random flow comes from the repository's generator. A seed gives the
+            same orders in every browser, but not the same ones as a build made
+            with another C++ standard library. The tests send identical orders to
+            this build and to the native one and require identical trades and
+            books.
+          </p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
